@@ -1,0 +1,11 @@
+/admin 为了方便，在网址背后直接加admin就可以进入管理员页面，懒得写.php
+/data 存储帖子和照片
+admin.php 管理员页面
+config.php 配置文件
+post.php 处理新帖子的创建
+reply.php 处理对帖子的回复
+list.php 获取帖子列表
+report.php 处理用户举报
+index.html 论坛首页
+write.html 帖子编写页面
+ico.png 网站图标

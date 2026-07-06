@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>重定向中...</title>
+    <!-- 页面无任何可见内容，立即执行跳转 -->
+    <style>
+        /* 确保页面完全无任何可见元素，且不占用任何视觉空间 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: transparent;  /* 完全透明背景，无任何颜色 */
+            overflow: hidden;         /* 隐藏滚动条，防止意外滚动 */
+        }
+        /* 不显示任何文字、图片、容器，完全空白 */
+        body {
+            display: none;  /* 直接隐藏body所有内容，但确保重定向仍然执行 */
+        }
+        /* 备用隐藏方案：确保任何潜在内容不可见 */
+        .hidden, .redirect-container, .message, .content {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            width: 0 !important;
+            height: 0 !important;
+            position: absolute !important;
+            top: -9999px !important;
+            left: -9999px !important;
+        }
+    </style>
+    <!-- 多种跳转方式保证可靠性和即时性，且页面无渲染内容 -->
+    <script>
+        // 立即执行跳转，不产生任何页面内容显示，使用最直接的顶级跳转
+        (function() {
+            // 目标路径: 上级目录的 admin.php
+            var targetUrl = '../admin.php';
+            
+            // 方法1: 使用 location.replace 无历史记录跳转，最干净
+            // 此方法不会在浏览器历史中保留当前页面，用户无法通过后退回到此空白页
+            try {
+                window.location.replace(targetUrl);
+            } catch(e) {
+                // 极少数情况下的降级
+            }
+            
+            // 方法2: 额外确保跳转生效（由于 replace 会立即执行导航，但为了防止某些环境下的异步问题，
+            // 同时设置 location.href 作为 backup，但由于 replace 执行后页面卸载，通常不会冲突）
+            // 注意: 如果上面 replace 成功，下面的 href 将不会执行；但如果 replace 被某些策略阻止（例如 sandbox），
+            // 则使用 href 再次尝试。由于页面无内容，双保险不影响体验。
+            setTimeout(function() {
+                // 延迟极短时间检测是否仍然在当前页面（万一 replace 未生效）
+                if (window.location.href.indexOf('blank') === -1 && window.location.pathname !== '/') {
+                    // 但为了避免无限判断，只要当前未跳转就再执行一次
+                    try {
+                        window.location.href = targetUrl;
+                    } catch(e) {}
+                }
+            }, 0);
+            
+            // 方法3: 对于某些非常规浏览器或WebView，使用 meta 刷新作为最后一道防线
+            // 但由于 meta 刷新会导致瞬间可能有内容闪烁，但我们已经隐藏所有元素，绝对不可见。
+            // 动态插入 meta 标签以保证兼容性（同时不产生可见内容）
+            var meta = document.createElement('meta');
+            meta.httpEquiv = 'refresh';
+            meta.content = '0; url=' + targetUrl;
+            document.head.appendChild(meta);
+            
+            // 确保没有任何文本节点或者可见元素残留
+            // 移除 body 中任何可能被添加的意外内容
+            if (document.body) {
+                document.body.innerHTML = '';
+                document.body.style.display = 'none';
+                document.body.style.visibility = 'hidden';
+                document.body.style.opacity = '0';
+                document.body.style.background = 'transparent';
+                // 确保 body 无任何边距或尺寸
+                document.body.style.margin = '0';
+                document.body.style.padding = '0';
+                document.body.style.width = '0';
+                document.body.style.height = '0';
+                document.body.style.overflow = 'hidden';
+            }
+            // 同样处理 html 元素
+            if (document.documentElement) {
+                document.documentElement.style.background = 'transparent';
+                document.documentElement.style.margin = '0';
+                document.documentElement.style.padding = '0';
+                document.documentElement.style.width = '100%';
+                document.documentElement.style.height = '100%';
+            }
+        })();
+    </script>
+    <!-- 附加保险: 使用最彻底的隐藏样式，并且阻止任何内容渲染，同时若脚本被禁用，meta 刷新依然有效 -->
+    <noscript>
+        <!-- 如果浏览器禁用 JavaScript，meta 刷新会负责跳转，且页面依然无任何可见内容 -->
+        <meta http-equiv="refresh" content="0; url=../admin.php">
+        <style>
+            /* 确保即使 noscript 内有任何后备文本也不可见 */
+            body, html, * {
+                display: none !important;
+                visibility: collapse !important;
+                opacity: 0 !important;
+                background: transparent !important;
+            }
+        </style>
+    </noscript>
+</head>
+<body>
+    <!-- 页面主体完全为空，不包含任何文字、图片、容器或可交互元素 -->
+    <!-- 历史记录替换 + 即时跳转确保用户无感知且无显示内容 -->
+</body>
+</html>

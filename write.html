@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="ico.png" type="image/x-icon">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>开源论坛</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: sans-serif; }
+        body { 
+            background-color: #f5f5f5;
+            color: #333; 
+            padding: 20px; 
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        /* 头部样式 */
+        header { 
+            background-color: #ffffff;
+            color: #333; 
+            padding: 20px 25px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+        .header-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .school-logo {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            object-fit: cover;
+        }
+        h1 { 
+            font-size: 1.8rem; 
+            font-weight: 500;
+            color: #212121;
+        }
+        .subtitle { 
+            color: #757575; 
+            font-size: 0.85rem; 
+        }
+        
+        /* 发帖表单容器 */
+        .write-container {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+        
+        .section-title {
+            color: #212121;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #212121;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .form-label .required {
+            color: #f44336;
+        }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #fafafa;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #2196F3;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.1);
+        }
+        textarea.form-control {
+            min-height: 350px;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+        
+        /* 字数统计 */
+        .char-counter {
+            text-align: right;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #757575;
+        }
+        .char-counter.warning {
+            color: #f44336;
+            font-weight: 500;
+        }
+        
+        /* 图片上传 */
+        .image-upload-area {
+            border: 1px dashed #e0e0e0;
+            border-radius: 6px;
+            padding: 12px;
+            background: #fafafa;
+        }
+        .image-preview-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .image-preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+            background: white;
+        }
+        .image-preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .remove-image {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .add-image-btn {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .add-image-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        /* 按钮区域 */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .submit-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .submit-btn:hover {
+            background-color: #1976D2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .submit-btn:disabled {
+            background-color: #bdbdbd;
+            cursor: not-allowed;
+        }
+        .cancel-btn {
+            background-color: #e0e0e0;
+            color: #424242;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .cancel-btn:hover {
+            background-color: #d0d0d0;
+        }
+        
+        .info-tip {
+            background: #e3f2fd;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            color: #1565C0;
+            border-left: 3px solid #2196F3;
+        }
+        
+        /* 消息提示 */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 6px;
+            display: none;
+            z-index: 2000;
+        }
+        .toast.error {
+            background: #f44336;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #757575;
+            border-top: 1px solid #e0e0e0;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <header>
+            <div class="header-logo">
+                <img src="ico.png" alt="图标" class="school-logo" onclick="location.href='/'">
+                <h1>开源论坛</h1>
+            </div>
+            <div class="subtitle">发布新帖子 · 分享你的想法</div>
+        </header>
+        
+        <div class="write-container">
+            <h2 class="section-title">发布新帖子</h2>
+            
+            <div class="info-tip">
+                温馨提示：最多可上传5张图片，支持JPG、PNG、GIF、WebP格式，每张最大5MB
+            </div>
+            
+            <form id="postForm">
+                <div class="form-group">
+                    <label class="form-label">昵称 <span class="required">*</span></label>
+                    <input type="text" id="authorName" class="form-control" 
+                           placeholder="请输入您的昵称（最多50字）" maxlength="50" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">标题 <span class="required">*</span></label>
+                    <input type="text" id="postTitle" class="form-control" 
+                           placeholder="请输入帖子标题（最多100字）" maxlength="100" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">内容 <span class="required">*</span></label>
+                    <textarea id="postContent" class="form-control" 
+                              placeholder="请输入帖子内容（最多10000字，支持换行）" 
+                              maxlength="10000" required></textarea>
+                    <div class="char-counter" id="charCounter">
+                        已输入 <span id="charCount">0</span> / 10000 字
+                    </div>
+                </div>
+                
+                <!-- 图片上传区域 -->
+                <div class="form-group">
+                    <label class="form-label">图片（可选，最多5张）</label>
+                    <div class="image-upload-area">
+                        <div class="image-preview-list" id="imagePreviewList"></div>
+                        <button type="button" class="add-image-btn" onclick="document.getElementById('imageInput').click()">
+                           添加图片
+                        </button>
+                        <input type="file" id="imageInput" name="images[]" accept="image/jpeg,image/png,image/gif,image/webp" 
+                               multiple style="display: none;" onchange="handleImageSelect(this.files)">
+                        <small style="color: #999; display: block; margin-top: 8px;">支持 JPG、PNG、GIF、WebP，每张最大5MB</small>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button type="button" class="cancel-btn" onclick="location.href='index.html'">
+                        返回首页
+                    </button>
+                    <button type="button" class="submit-btn" onclick="submitPost()" id="submitBtn">
+                        发布帖子
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <footer>
+            <p>开源论坛</p>
+            <p>本网站为开源项目，禁止商业用途 | 仅用于学习交流</p>
+        </footer>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        const API = {
+            submit: 'post.php'
+        };
+        
+        let selectedFiles = [];
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + (type === 'error' ? 'error' : '');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+        
+        function handleImageSelect(files) {
+            const maxImages = 10;
+            const currentCount = selectedFiles.length;
+            
+            if (currentCount + files.length > maxImages) {
+                showToast(`最多只能上传 ${maxImages} 张图片`, 'error');
+                return;
+            }
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast(`${file.name} 超过5MB限制`, 'error');
+                    continue;
+                }
+                if (!file.type.match(/image\/(jpeg|png|gif|webp)/)) {
+                    showToast(`${file.name} 格式不支持`, 'error');
+                    continue;
+                }
+                selectedFiles.push(file);
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    addImagePreview(e.target.result, selectedFiles.length - 1);
+                };
+                reader.readAsDataURL(file);
+            }
+            updateImageInput();
+        }
+        
+        function addImagePreview(src, index) {
+            const previewList = document.getElementById('imagePreviewList');
+            const previewItem = document.createElement('div');
+            previewItem.className = 'image-preview-item';
+            previewItem.setAttribute('data-index', index);
+            previewItem.innerHTML = `
+                <img src="${src}" alt="预览">
+                <button class="remove-image" onclick="removeImage(${index})">×</button>
+            `;
+            previewList.appendChild(previewItem);
+        }
+        
+        function removeImage(index) {
+            selectedFiles.splice(index, 1);
+            const previewList = document.getElementById('imagePreviewList');
+            previewList.innerHTML = '';
+            selectedFiles.forEach((file, i) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'image-preview-item';
+                    previewItem.setAttribute('data-index', i);
+                    previewItem.innerHTML = `
+                        <img src="${e.target.result}" alt="预览">
+                        <button class="remove-image" onclick="removeImage(${i})">×</button>
+                    `;
+                    previewList.appendChild(previewItem);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function updateImageInput() {
+            const dataTransfer = new DataTransfer();
+            selectedFiles.forEach(file => dataTransfer.items.add(file));
+            document.getElementById('imageInput').files = dataTransfer.files;
+        }
+        
+        async function submitPost() {
+            const name = document.getElementById('authorName').value.trim();
+            const title = document.getElementById('postTitle').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (!name) {
+                showToast('请输入昵称', 'error');
+                return;
+            }
+            if (!title) {
+                showToast('请输入标题', 'error');
+                return;
+            }
+            if (!content && selectedFiles.length === 0) {
+                showToast('请输入内容或添加图片', 'error');
+                return;
+            }
+            if (name.length > 50) {
+                showToast('昵称过长（最多50字）', 'error');
+                return;
+            }
+            if (title.length > 100) {
+                showToast('标题过长（最多100字）', 'error');
+                return;
+            }
+            if (content.length > 10000) {
+                showToast('内容过长（最多10000字）', 'error');
+                return;
+            }
+            
+            submitBtn.disabled = true;
+            submitBtn.textContent = '发布中...';
+            
+            const formData = new FormData();
+            formData.append('username', name);
+            formData.append('title', title);
+            formData.append('content', content);
+            for (let i = 0; i < selectedFiles.length; i++) {
+                formData.append('images[]', selectedFiles[i]);
+            }
+            
+            try {
+                const response = await fetch(API.submit, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('帖子发布成功！正在跳转...');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    showToast(result.message, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '发布帖子';
+                }
+            } catch (error) {
+                console.error('发布失败:', error);
+                showToast('网络错误，请重试', 'error');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '发布帖子';
+            }
+        }
+        
+        // 字数统计
+        document.addEventListener('DOMContentLoaded', function() {
+            const contentInput = document.getElementById('postContent');
+            const charCount = document.getElementById('charCount');
+            const charCounter = document.getElementById('charCounter');
+            
+            contentInput.addEventListener('input', function() {
+                const len = this.value.length;
+                charCount.textContent = len;
+                if (len > 9000) {
+                    charCounter.classList.add('warning');
+                } else {
+                    charCounter.classList.remove('warning');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
